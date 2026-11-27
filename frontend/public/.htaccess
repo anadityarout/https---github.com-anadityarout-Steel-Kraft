@@ -1,3 +1,4 @@
+
 # ==========================================
 # SECURITY HEADERS
 # ==========================================
@@ -17,7 +18,7 @@
 
 
 # ==========================================
-# JAVASCRIPT AND JSON MIME TYPES
+# MIME TYPES
 # ==========================================
 
 <IfModule mod_mime.c>
@@ -30,15 +31,14 @@
 
 
 # ==========================================
-# URL REWRITING AND SEO
+# URL REWRITING AND DYNAMIC SEO
 # ==========================================
 
 <IfModule mod_rewrite.c>
 
     RewriteEngine On
-
-    # Disable MultiViews for React routes.
     Options -MultiViews
+
 
     # --------------------------------------
     # FORCE HTTPS AND NON-WWW
@@ -68,8 +68,15 @@
 
 
     # --------------------------------------
+    # DYNAMIC SITEMAP
+    # Always process sitemap through PHP
+    # --------------------------------------
+
+    RewriteRule ^sitemap\.xml$ seo.php [L,QSA,NC]
+
+
+    # --------------------------------------
     # ALLOW EXISTING ASSETS AND FILES
-    # EXCEPT index.html
     # --------------------------------------
 
     RewriteCond %{REQUEST_URI} !^/index\.html$ [NC]
@@ -79,7 +86,7 @@
 
 
     # --------------------------------------
-    # SEND WEBSITE ROUTES THROUGH SEO.PHP
+    # ALL WEBSITE ROUTES THROUGH SEO.PHP
     # --------------------------------------
 
     RewriteRule ^ seo.php [L,QSA]

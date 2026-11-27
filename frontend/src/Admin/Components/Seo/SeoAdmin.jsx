@@ -22,6 +22,7 @@ const SEO_API =
 
 const PAGE_OPTIONS = [
   "Home",
+    "About",
   "Project",
   "Home & Cottage",
   "One BHK",
