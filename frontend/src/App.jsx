@@ -1,5 +1,5 @@
 
-import React, { useEffect } from "react";
+import React, { useEffect, lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -16,6 +16,7 @@ import Navbar from "./Components/Navbar/Navbar";
 
 // =====================================================
 // HOME COMPONENTS
+// Keep these eager because they form the homepage.
 // =====================================================
 
 import Homeslider from "./Components/Home/Homeslider";
@@ -33,38 +34,58 @@ import Gallery from "./Components/Home/Gallery";
 import FaqSection from "./Components/Home/FaqSection";
 
 // =====================================================
-// MAIN PAGES
+// LAZY LOAD OTHER PAGES
+// These are downloaded when their routes are visited.
 // =====================================================
 
-import Contact from "./Components/Contact/Contact";
-import ProjectPage from "./Components/ProjectPage/ProjectPage";
-import Homecottages from "./Components/HomeCottages/HomeCottages";
-import Footer from "./Components/Footer/Footer";
-import OneBHK from "./Components/Work/OneBHK";
-import Twobhk from "./Components/Work/Twobhk";
-import Threebhk from "./Components/Work/Threebhk";
-import FourBhk from "./Components/Work/FourBhk";
-import AboutPage from "./Components/About/About";
+const Contact = lazy(() => import("./Components/Contact/Contact"));
+const ProjectPage = lazy(() => import("./Components/ProjectPage/ProjectPage"));
+const Homecottages = lazy(() => import("./Components/HomeCottages/HomeCottages"));
+const OneBHK = lazy(() => import("./Components/Work/OneBHK"));
+const Twobhk = lazy(() => import("./Components/Work/Twobhk"));
+const Threebhk = lazy(() => import("./Components/Work/Threebhk"));
+const FourBhk = lazy(() => import("./Components/Work/FourBhk"));
+const AboutPage = lazy(() => import("./Components/About/About"));
 
 // =====================================================
 // ADMIN DASHBOARD
+// Load only when /admin is opened.
 // =====================================================
 
-import AdminDashboard from "./Admin/AdminDashboard";
+const AdminDashboard = lazy(() => import("./Admin/AdminDashboard"));
 
 // =====================================================
-// POPUP COMPONENTS
+// COMMON COMPONENTS
 // =====================================================
 
+import Footer from "./Components/Footer/Footer";
 import Popup from "./Components/Popup/Popup";
 import GetQuote from "./Components/Popup/GetQuote";
 import FloatingChat from "./Components/Popup/FloatingChat";
-
-// =====================================================
-// SEO
-// =====================================================
-
 import SeoMetadata from "./Components/Seomain/SeoMetadata";
+
+// =====================================================
+// PAGE LOADING FALLBACK
+// =====================================================
+
+function PageLoader() {
+  return (
+    <div
+      style={{
+        minHeight: "50vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontFamily: "Arial, sans-serif",
+        color: "#555",
+      }}
+      role="status"
+      aria-live="polite"
+    >
+      Loading...
+    </div>
+  );
+}
 
 // =====================================================
 // SCROLL TO TOP ON ROUTE CHANGE
@@ -158,11 +179,6 @@ function AppLayout() {
   const location = useLocation();
   const pathname = location.pathname;
 
-  // =====================================================
-  // WEBSITE ROUTES
-  // Navbar and Footer show only on website pages.
-  // =====================================================
-
   const websiteRoutes = [
     "/",
     "/about",
@@ -177,138 +193,57 @@ function AppLayout() {
 
   const isWebsitePage = websiteRoutes.includes(pathname);
 
-  // =====================================================
-  // GET A QUOTE POPUP
-  // Available on ALL website pages.
-  // =====================================================
-
   const showQuotePopup = isWebsitePage;
-
-  // =====================================================
-  // CONSULTATION POPUP
-  // Home page only.
-  // =====================================================
-
   const showConsultationPopup = pathname === "/";
-
-  // =====================================================
-  // FLOATING CHAT
-  // Home page only.
-  // =====================================================
-
   const showFloatingChat = pathname === "/";
 
   return (
     <>
-      {/* ================================================
-          DYNAMIC SEO METADATA
-      ================================================ */}
-
+      {/* SEO */}
       {isWebsitePage && <SeoMetadata />}
 
-      {/* ================================================
-          NAVBAR
-      ================================================ */}
-
+      {/* NAVBAR */}
       {isWebsitePage && <Navbar />}
 
-      {/* ================================================
-          CONSULTATION POPUP - HOME ONLY
-      ================================================ */}
-
+      {/* HOME POPUP */}
       {showConsultationPopup && <Popup />}
 
-      {/* ================================================
-          GET A QUOTE POPUP - ALL WEBSITE PAGES
-      ================================================ */}
-
+      {/* GET A QUOTE */}
       {showQuotePopup && <GetQuote />}
 
-      {/* ================================================
-          FLOATING CHAT - HOME ONLY
-      ================================================ */}
-
+      {/* FLOATING CHAT */}
       {showFloatingChat && <FloatingChat />}
 
-      {/* ================================================
-          WEBSITE AND ADMIN ROUTES
-      ================================================ */}
+      {/* ROUTES */}
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
 
-      <Routes>
-        {/* HOME PAGE */}
-        <Route path="/" element={<Home />} />
+          <Route path="/about" element={<AboutPage />} />
 
-        {/* ABOUT US PAGE */}
-        <Route
-          path="/about"
-          element={<AboutPage />}
-        />
+          <Route path="/contact" element={<Contact />} />
 
-        {/* CONTACT PAGE */}
-        <Route
-          path="/contact"
-          element={<Contact />}
-        />
+          <Route path="/projects" element={<ProjectPage />} />
 
-        {/* PROJECT PAGE */}
-        <Route
-          path="/projects"
-          element={<ProjectPage />}
-        />
+          <Route path="/homes-cottages" element={<Homecottages />} />
 
-        {/* HOMES & COTTAGES PAGE */}
-        <Route
-          path="/homes-cottages"
-          element={<Homecottages />}
-        />
+          <Route path="/work/1bhk" element={<OneBHK />} />
 
-        {/* 1 BHK PAGE */}
-        <Route
-          path="/work/1bhk"
-          element={<OneBHK />}
-        />
+          <Route path="/work/2bhk" element={<Twobhk />} />
 
-        {/* 2 BHK PAGE */}
-        <Route
-          path="/work/2bhk"
-          element={<Twobhk />}
-        />
+          <Route path="/work/3bhk" element={<Threebhk />} />
 
-        {/* 3 BHK PAGE */}
-        <Route
-          path="/work/3bhk"
-          element={<Threebhk />}
-        />
+          <Route path="/work/4bhk" element={<FourBhk />} />
 
-        {/* 4 BHK PAGE */}
-        <Route
-          path="/work/4bhk"
-          element={<FourBhk />}
-        />
+          {/* ADMIN */}
+          <Route path="/admin/*" element={<AdminDashboard />} />
 
-        {/* ============================================
-            ADMIN DASHBOARD
-        ============================================ */}
+          {/* 404 */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
 
-        <Route
-          path="/admin/*"
-          element={<AdminDashboard />}
-        />
-
-        {/* ============================================
-            404 PAGE
-        ============================================ */}
-
-        <Route
-          path="*"
-          element={<NotFound />}
-        />
-      </Routes>
-
-      {/* ================================================
-          FOOTER - WEBSITE PAGES ONLY
-      ================================================ */}
-
+      {/* FOOTER */}
       {isWebsitePage && <Footer />}
     </>
   );

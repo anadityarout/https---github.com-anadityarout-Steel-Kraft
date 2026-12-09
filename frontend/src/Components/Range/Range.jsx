@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Range.css";
 
@@ -191,6 +191,7 @@ function Icon({ name, size = 18 }) {
 // ============================================
 
 const Range = () => {
+  const sectionRef = useRef(null);
   const [filter, setFilter] = useState("all");
 
   // ABOUT COTTAGES CONTENT FROM AWS
@@ -201,10 +202,20 @@ const Range = () => {
   // ==========================================
 
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const controller = new AbortController();
+    let hasStarted = false;
+
     const fetchCottageContent = async () => {
+      if (hasStarted) return;
+      hasStarted = true;
+
       try {
         const response = await fetch(API_URL, {
           method: "GET",
+          signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -213,21 +224,42 @@ const Range = () => {
 
         const data = await response.json();
 
-        if (Array.isArray(data) && data.length > 0) {
-          // Latest saved record
-          setHeaderContent(data[0]);
-        } else {
-          setHeaderContent(null);
+        if (!controller.signal.aborted) {
+          setHeaderContent(
+            Array.isArray(data) && data.length > 0 ? data[0] : null
+          );
         }
       } catch (error) {
-        console.error(
-          "Error loading Home Cottages content:",
-          error
-        );
+        if (error.name !== "AbortError") {
+          console.error("Error loading Home Cottages content:", error);
+        }
       }
     };
 
+    // Start the request shortly before the section enters the viewport.
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            fetchCottageContent();
+          }
+        },
+        { rootMargin: "300px 0px" }
+      );
+
+      observer.observe(section);
+
+      return () => {
+        observer.disconnect();
+        controller.abort();
+      };
+    }
+
+    // Fallback for browsers without IntersectionObserver.
     fetchCottageContent();
+
+    return () => controller.abort();
   }, []);
 
   // ==========================================
@@ -246,7 +278,7 @@ const Range = () => {
   // ==========================================
 
   return (
-    <section className="sk-range" id="homes-cottages">
+    <section className="sk-range" id="homes-cottages" ref={sectionRef}>
 
       <div className="sk-range__container">
 

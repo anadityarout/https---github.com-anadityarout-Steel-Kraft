@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./HomeSlider.css";
-import homeImage from "../../assets/home.jpg";
-import home1Image from "../../assets/home1.jpg";
+import homeImage from "../../assets/home.webp";
+import home1Image from "../../assets/home1.webp";
 
 const BANNER_API_URL =
   "https://u1mfaahkgg.execute-api.ap-south-1.amazonaws.com/prod/homebanner";
@@ -44,13 +44,13 @@ function readCachedBanner() {
 const slides = [
   {
     image: homeImage,
-    alt: "Modern prefabricated villa beside a pool at sunset",
-    caption: "Poolside Prefab Villa",
+    alt: "Modern A-frame prefabricated home with landscaped garden at sunset",
+    caption: "Modern Prefab Home",
   },
   {
     image: home1Image,
-    alt: "Luxury lakeside resort villa",
-    caption: "Lakeside Resort Villa",
+    alt: "Luxury lakeside resort with swimming pool and landscaped gardens",
+    caption: "Luxury Resort Villa",
   },
 ];
 
@@ -360,7 +360,7 @@ export default function HomeSlider() {
     >
       <div className="home-slider__stage">
 
-        {/* SLIDER IMAGES */}
+        {/* OPTIMIZED SLIDER IMAGES */}
         {slides.map((slide, index) => (
           <img
             key={index}
@@ -370,9 +370,11 @@ export default function HomeSlider() {
             }
             src={slide.image}
             alt={slide.alt}
-            decoding="async"
-            loading="eager"
+            width="1278"
+            height="680"
+            loading={index === 0 ? "eager" : "lazy"}
             fetchPriority={index === 0 ? "high" : "low"}
+            decoding="async"
             aria-hidden={index === active ? undefined : "true"}
           />
         ))}
