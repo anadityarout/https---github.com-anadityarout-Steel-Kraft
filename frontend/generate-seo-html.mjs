@@ -328,6 +328,7 @@ function injectStaticContent(html, page) {
 // GOOGLE ANALYTICS
 // =====================================================
 
+  
 function addGoogleTag(html) {
   if (html.includes(`gtag/js?id=${GOOGLE_TAG_ID}`)) {
     return html;
@@ -340,13 +341,37 @@ function addGoogleTag(html) {
   }
 
   const googleTag = `
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}"></script>
+    <!-- Delayed Google Analytics -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '${GOOGLE_TAG_ID}');
+      window.addEventListener("load", function () {
+        function loadGoogleAnalytics() {
+          window.dataLayer = window.dataLayer || [];
+
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+
+          window.gtag = gtag;
+
+          gtag("js", new Date());
+          gtag("config", "${GOOGLE_TAG_ID}");
+
+          const script = document.createElement("script");
+          script.async = true;
+          script.src =
+            "https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}";
+
+          document.head.appendChild(script);
+        }
+
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(loadGoogleAnalytics, {
+            timeout: 4000
+          });
+        } else {
+          window.setTimeout(loadGoogleAnalytics, 2000);
+        }
+      }, { once: true });
     </script>
   `;
 
@@ -355,6 +380,7 @@ function addGoogleTag(html) {
     `${googleTag}\n</head>`
   );
 }
+
 
 // =====================================================
 // SCHEMA.ORG
