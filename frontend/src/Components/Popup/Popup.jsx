@@ -2,16 +2,11 @@
 import React, { useEffect, useState } from "react";
 import "./Popup.css";
 
- const API_URL =
+const API_URL =
   "https://u1mfaahkgg.execute-api.ap-south-1.amazonaws.com/prod/popup";
-  
-// =====================================================
-// SETTINGS
-// =====================================================
 
-
-// Popup opens 1.2 seconds after the Home page loads.
-const OPEN_DELAY = 1200;
+// Show popup after 8 seconds
+const OPEN_DELAY = 8000;
 
 const initialForm = {
   name: "",
@@ -26,26 +21,48 @@ function Popup() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
 
-  // =====================================================
-  // OPEN POPUP AFTER PAGE LOAD
-  // =====================================================
+  // ======================================
+  // OPEN POPUP ONCE PER SESSION
+  // ======================================
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    let alreadyShown = false;
+
+    try {
+      alreadyShown = Boolean(
+        sessionStorage.getItem("consultationPopupShown")
+      );
+    } catch {
+      // Continue without session storage if unavailable.
+    }
+
+    if (alreadyShown) return;
+
+    const timer = window.setTimeout(() => {
       setIsOpen(true);
+
+      try {
+        sessionStorage.setItem(
+          "consultationPopupShown",
+          "true"
+        );
+      } catch {
+        // Popup can still work without session storage.
+      }
     }, OPEN_DELAY);
 
-    return () => clearTimeout(timer);
+    return () => window.clearTimeout(timer);
   }, []);
 
-  // =====================================================
+  // ======================================
   // LOCK BACKGROUND SCROLL
-  // =====================================================
+  // ======================================
 
   useEffect(() => {
     if (!isOpen) return;
 
     const previousOverflow = document.body.style.overflow;
+
     document.body.style.overflow = "hidden";
 
     return () => {
@@ -53,16 +70,16 @@ function Popup() {
     };
   }, [isOpen]);
 
-  // =====================================================
+  // ======================================
   // CLOSE WITH ESCAPE KEY
-  // =====================================================
+  // ======================================
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        setIsOpen(false);
+        closePopup();
       }
     };
 
@@ -73,13 +90,17 @@ function Popup() {
     };
   }, [isOpen]);
 
-  // =====================================================
-  // FORM HANDLERS
-  // =====================================================
+  // ======================================
+  // CLOSE POPUP
+  // ======================================
 
   const closePopup = () => {
     setIsOpen(false);
   };
+
+  // ======================================
+  // FORM HANDLER
+  // ======================================
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -99,9 +120,9 @@ function Popup() {
     }
   };
 
-  // =====================================================
+  // ======================================
   // VALIDATION
-  // =====================================================
+  // ======================================
 
   const validate = () => {
     const newErrors = {};
@@ -112,7 +133,9 @@ function Popup() {
 
     if (
       !form.email.trim() ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+        form.email.trim()
+      )
     ) {
       newErrors.email = "Please enter a valid email address.";
     }
@@ -134,16 +157,15 @@ function Popup() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // =====================================================
+  // ======================================
   // SUBMIT FORM
-  // =====================================================
+  // ======================================
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!validate()) return;
 
-    // Do not pretend that data was saved if the API is missing.
     if (!API_URL) {
       setStatus("error");
       return;
@@ -171,20 +193,23 @@ function Popup() {
       setForm(initialForm);
       setErrors({});
 
-      // Close after the thank-you message is displayed.
-      setTimeout(() => {
+      window.setTimeout(() => {
         setIsOpen(false);
         setStatus("idle");
       }, 2500);
     } catch (error) {
-      console.error("Consultation submission failed:", error);
+      console.error(
+        "Consultation submission failed:",
+        error
+      );
+
       setStatus("error");
     }
   };
 
-  // =====================================================
+  // ======================================
   // RENDER
-  // =====================================================
+  // ======================================
 
   if (!isOpen) return null;
 
@@ -213,12 +238,14 @@ function Popup() {
         </button>
 
         {status === "success" ? (
-          /* SUCCESS MESSAGE */
-
           <div className="sk-popup-success">
-            <div className="sk-popup-tick">&#10003;</div>
+            <div className="sk-popup-tick">
+              &#10003;
+            </div>
 
-            <h2 id="sk-popup-title">Thank You!</h2>
+            <h2 id="sk-popup-title">
+              Thank You!
+            </h2>
 
             <p>
               Your consultation request has been received.
@@ -229,7 +256,10 @@ function Popup() {
           <>
             {/* HEADING */}
 
-            <h2 id="sk-popup-title" className="sk-popup-title">
+            <h2
+              id="sk-popup-title"
+              className="sk-popup-title"
+            >
               Get Free Consultation
             </h2>
 
@@ -240,12 +270,18 @@ function Popup() {
 
             {/* FORM */}
 
-            <form onSubmit={handleSubmit} noValidate>
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+            >
               <div className="sk-popup-grid">
+
                 {/* FULL NAME */}
 
                 <div className="sk-popup-field">
-                  <label htmlFor="sk-name">FULL NAME *</label>
+                  <label htmlFor="sk-name">
+                    FULL NAME *
+                  </label>
 
                   <input
                     id="sk-name"
@@ -257,10 +293,16 @@ function Popup() {
                     autoComplete="name"
                     className={errors.name ? "has-error" : ""}
                     aria-invalid={Boolean(errors.name)}
+                    aria-describedby={
+                      errors.name ? "sk-name-error" : undefined
+                    }
                   />
 
                   {errors.name && (
-                    <span className="sk-popup-error">
+                    <span
+                      id="sk-name-error"
+                      className="sk-popup-error"
+                    >
                       {errors.name}
                     </span>
                   )}
@@ -269,7 +311,9 @@ function Popup() {
                 {/* EMAIL */}
 
                 <div className="sk-popup-field">
-                  <label htmlFor="sk-email">EMAIL ADDRESS *</label>
+                  <label htmlFor="sk-email">
+                    EMAIL ADDRESS *
+                  </label>
 
                   <input
                     id="sk-email"
@@ -281,10 +325,16 @@ function Popup() {
                     autoComplete="email"
                     className={errors.email ? "has-error" : ""}
                     aria-invalid={Boolean(errors.email)}
+                    aria-describedby={
+                      errors.email ? "sk-email-error" : undefined
+                    }
                   />
 
                   {errors.email && (
-                    <span className="sk-popup-error">
+                    <span
+                      id="sk-email-error"
+                      className="sk-popup-error"
+                    >
                       {errors.email}
                     </span>
                   )}
@@ -293,7 +343,9 @@ function Popup() {
                 {/* PHONE */}
 
                 <div className="sk-popup-field">
-                  <label htmlFor="sk-phone">PHONE NUMBER *</label>
+                  <label htmlFor="sk-phone">
+                    PHONE NUMBER *
+                  </label>
 
                   <input
                     id="sk-phone"
@@ -305,10 +357,16 @@ function Popup() {
                     autoComplete="tel"
                     className={errors.phone ? "has-error" : ""}
                     aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={
+                      errors.phone ? "sk-phone-error" : undefined
+                    }
                   />
 
                   {errors.phone && (
-                    <span className="sk-popup-error">
+                    <span
+                      id="sk-phone-error"
+                      className="sk-popup-error"
+                    >
                       {errors.phone}
                     </span>
                   )}
@@ -317,7 +375,9 @@ function Popup() {
                 {/* LOCATION */}
 
                 <div className="sk-popup-field">
-                  <label htmlFor="sk-location">LOCATION *</label>
+                  <label htmlFor="sk-location">
+                    LOCATION *
+                  </label>
 
                   <input
                     id="sk-location"
@@ -329,14 +389,21 @@ function Popup() {
                     autoComplete="address-level2"
                     className={errors.location ? "has-error" : ""}
                     aria-invalid={Boolean(errors.location)}
+                    aria-describedby={
+                      errors.location ? "sk-location-error" : undefined
+                    }
                   />
 
                   {errors.location && (
-                    <span className="sk-popup-error">
+                    <span
+                      id="sk-location-error"
+                      className="sk-popup-error"
+                    >
                       {errors.location}
                     </span>
                   )}
                 </div>
+
               </div>
 
               {/* SUBMISSION ERROR */}
@@ -346,9 +413,7 @@ function Popup() {
                   className="sk-popup-error sk-popup-error-main"
                   role="alert"
                 >
-                  {!API_URL
-                    ? "The consultation form is not connected to the backend yet."
-                    : "Unable to submit your request. Please try again."}
+                  Unable to submit your request. Please try again.
                 </p>
               )}
 
@@ -374,10 +439,11 @@ function Popup() {
                 </button>
               </div>
 
-              {/* PRIVACY MESSAGE */}
+              {/* PRIVACY */}
 
               <p className="sk-popup-privacy">
-                We respect your privacy. Your information is secure with us.
+                We respect your privacy. Your information is
+                secure with us.
               </p>
             </form>
           </>
