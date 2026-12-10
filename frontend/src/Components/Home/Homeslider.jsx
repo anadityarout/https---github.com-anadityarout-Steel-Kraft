@@ -1,8 +1,6 @@
-
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./HomeSlider.css";
-
 import homeImage from "../../assets/home.webp";
 import home1Image from "../../assets/home1.webp";
 
@@ -11,19 +9,19 @@ const BANNER_API_URL =
 
 const CACHE_KEY = "steelkraft_home_banner";
 
+// Fallback heading so the <h1> is ALWAYS present (SEO).
+// The Admin Dashboard text replaces it once loaded.
 const FALLBACK_HEADING =
   "Premium Prefab Homes, Modular Villas & Resort Cottages";
 
+// Banner content comes from Admin Dashboard.
 const DEFAULT_BANNER = {
   name: FALLBACK_HEADING,
   subtitle: "",
   description: "",
 };
 
-// ========================================
-// READ CACHED BANNER
-// ========================================
-
+// Read previously saved banner content.
 function readCachedBanner() {
   try {
     const raw = sessionStorage.getItem(CACHE_KEY);
@@ -42,14 +40,11 @@ function readCachedBanner() {
   }
 }
 
-// ========================================
-// SLIDER IMAGES
-// ========================================
-
+// Banner slides
 const slides = [
   {
     image: homeImage,
-    alt: "Modern wooden prefabricated home surrounded by forest",
+    alt: "Modern A-frame prefabricated home with landscaped garden at sunset",
     caption: "Modern Prefab Home",
   },
   {
@@ -59,10 +54,7 @@ const slides = [
   },
 ];
 
-// ========================================
-// FLOATING CHIPS
-// ========================================
-
+// Floating glass chips
 const chips = [
   {
     label: "Faster build",
@@ -86,20 +78,14 @@ const chips = [
   },
 ];
 
-// ========================================
-// FEATURES
-// ========================================
-
+// Feature row
 const features = [
   { label: "Steel-framed", icon: "ruler" },
   { label: "Factory-finished", icon: "factory" },
   { label: "Delivered across India", icon: "truck" },
 ];
 
-// ========================================
-// MARQUEE
-// ========================================
-
+// Bottom scrolling strip
 const marqueeItems = [
   "Across India",
   "Prefab Homes",
@@ -110,10 +96,7 @@ const marqueeItems = [
   "Delivered Across India",
 ];
 
-// ========================================
-// SVG
-// ========================================
-
+// SVG component
 function Svg({ size = 20, fill = "none", children }) {
   return (
     <svg
@@ -133,10 +116,7 @@ function Svg({ size = 20, fill = "none", children }) {
   );
 }
 
-// ========================================
-// ICONS
-// ========================================
-
+// Icons
 function Icon({ name, size }) {
   switch (name) {
     case "clock":
@@ -241,15 +221,9 @@ function Icon({ name, size }) {
   }
 }
 
-// ========================================
-// HEADING
-// ========================================
-
+// Split heading to preserve the gold accent styling.
 function renderHeading(name) {
-  const words = (name || "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  const words = (name || "").trim().split(/\s+/).filter(Boolean);
 
   const normal = words.slice(0, -3).join(" ");
   const accent = words.slice(-3).join(" ");
@@ -257,7 +231,6 @@ function renderHeading(name) {
   return (
     <>
       {normal && `${normal} `}
-
       <span className="home-slider__heading-accent">
         {accent}
       </span>
@@ -265,24 +238,19 @@ function renderHeading(name) {
   );
 }
 
-// ========================================
-// HOME SLIDER
-// ========================================
+// =====================================================
+// HOME SLIDER COMPONENT
+// =====================================================
 
 export default function HomeSlider() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [openChip, setOpenChip] = useState(null);
 
+  // Load cached banner content initially.
   const [bannerContent, setBannerContent] =
     useState(readCachedBanner);
 
-  const total = slides.length;
-
-  // ======================================
-  // FETCH BANNER CONTENT FROM AWS
-  // ======================================
-
+  // Fetch latest banner content from Admin Dashboard.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -309,30 +277,25 @@ export default function HomeSlider() {
         const latestBanner = data[data.length - 1];
 
         const next = {
+          // Keep the fallback if admin name is empty.
           name:
             String(latestBanner.name || "").trim() ||
             FALLBACK_HEADING,
-
-          subtitle: String(
-            latestBanner.subtitle || ""
-          ).trim(),
-
+          subtitle: String(latestBanner.subtitle || "").trim(),
           description: String(
             latestBanner.description || ""
           ).trim(),
         };
 
-        if (!controller.signal.aborted) {
-          setBannerContent(next);
+        setBannerContent(next);
 
-          try {
-            sessionStorage.setItem(
-              CACHE_KEY,
-              JSON.stringify(next)
-            );
-          } catch {
-            // Ignore storage errors.
-          }
+        try {
+          sessionStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify(next)
+          );
+        } catch {
+          // Ignore storage errors.
         }
       } catch (error) {
         if (error.name !== "AbortError") {
@@ -349,23 +312,20 @@ export default function HomeSlider() {
     return () => controller.abort();
   }, []);
 
-  // ======================================
-  // CLOSE CHIP WHEN CLICKING OUTSIDE
-  // ======================================
+  // Floating chip state.
+  const [openChip, setOpenChip] = useState(null);
 
+  // Close chip when clicking outside.
   useEffect(() => {
     if (openChip === null) return undefined;
 
-    const closeOnOutside = (event) => {
-      if (!event.target.closest(".home-slider__chip")) {
+    const closeOnOutside = (e) => {
+      if (!e.target.closest(".home-slider__chip")) {
         setOpenChip(null);
       }
     };
 
-    document.addEventListener(
-      "pointerdown",
-      closeOnOutside
-    );
+    document.addEventListener("pointerdown", closeOnOutside);
 
     return () => {
       document.removeEventListener(
@@ -375,27 +335,20 @@ export default function HomeSlider() {
     };
   }, [openChip]);
 
-  // ======================================
-  // SLIDER CONTROLS
-  // ======================================
-
-  const goToNext = () => {
-    setActive((previous) => (previous + 1) % total);
-  };
-
-  const goToPrev = () => {
-    setActive((previous) => (previous - 1 + total) % total);
-  };
-
-  const pad = (number) => String(number).padStart(2, "0");
-
+  // Detect hover support.
   const canHover = () =>
     typeof window !== "undefined" &&
     window.matchMedia("(hover: hover)").matches;
 
-  // ======================================
-  // RENDER
-  // ======================================
+  const total = slides.length;
+
+  const goToNext = () =>
+    setActive((prev) => (prev + 1) % total);
+
+  const goToPrev = () =>
+    setActive((prev) => (prev - 1 + total) % total);
+
+  const pad = (n) => String(n).padStart(2, "0");
 
   return (
     <section
@@ -403,12 +356,11 @@ export default function HomeSlider() {
         "home-slider" + (paused ? " is-paused" : "")
       }
       aria-roledescription="carousel"
-      aria-label="Steel Craft featured homes"
+      aria-label="Steel Kraft featured homes"
     >
       <div className="home-slider__stage">
 
-        {/* SLIDER IMAGES */}
-
+        {/* OPTIMIZED SLIDER IMAGES */}
         {slides.map((slide, index) => (
           <img
             key={index}
@@ -428,11 +380,9 @@ export default function HomeSlider() {
         ))}
 
         {/* DARK GRADIENT */}
-
         <div className="home-slider__overlay" />
 
-        {/* FLOATING CHIPS */}
-
+        {/* FLOATING GLASS CHIPS */}
         <div className="home-slider__floats">
           {chips.map((chip, index) => {
             const isOpen = openChip === index;
@@ -446,18 +396,16 @@ export default function HomeSlider() {
                   (isOpen ? " is-open" : "")
                 }
                 aria-expanded={isOpen}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") {
-                    setOpenChip(index);
-                  }
-                }}
-                onPointerLeave={(event) => {
-                  if (event.pointerType === "mouse") {
-                    setOpenChip((current) =>
-                      current === index ? null : current
-                    );
-                  }
-                }}
+                onPointerEnter={(e) =>
+                  e.pointerType === "mouse" &&
+                  setOpenChip(index)
+                }
+                onPointerLeave={(e) =>
+                  e.pointerType === "mouse" &&
+                  setOpenChip((current) =>
+                    current === index ? null : current
+                  )
+                }
                 onClick={() => {
                   if (!canHover()) {
                     setOpenChip((current) =>
@@ -465,16 +413,15 @@ export default function HomeSlider() {
                     );
                   }
                 }}
-                onFocus={(event) => {
-                  if (event.currentTarget.matches(":focus-visible")) {
-                    setOpenChip(index);
-                  }
-                }}
-                onBlur={() => {
+                onFocus={(e) =>
+                  e.currentTarget.matches(":focus-visible") &&
+                  setOpenChip(index)
+                }
+                onBlur={() =>
                   setOpenChip((current) =>
                     current === index ? null : current
-                  );
-                }}
+                  )
+                }
               >
                 <span className="home-slider__chip-icon">
                   <Icon name={chip.icon} size={20} />
@@ -497,7 +444,6 @@ export default function HomeSlider() {
         </div>
 
         {/* MAIN CONTENT */}
-
         <div className="home-slider__content">
 
           <div className="home-slider__eyebrow">
@@ -507,18 +453,19 @@ export default function HomeSlider() {
             </span>
           </div>
 
+          {/* H1: ALWAYS RENDERED. Fallback text first, Admin Dashboard text once loaded. */}
           <h1 className="home-slider__heading">
-            {renderHeading(
-              bannerContent.name || FALLBACK_HEADING
-            )}
+            {renderHeading(bannerContent.name || FALLBACK_HEADING)}
           </h1>
 
+          {/* H2: SUBTITLE FROM ADMIN DASHBOARD */}
           {bannerContent.subtitle && (
             <h2 className="home-slider__subheading">
               {bannerContent.subtitle}
             </h2>
           )}
 
+          {/* DESCRIPTION FROM ADMIN DASHBOARD */}
           {bannerContent.description && (
             <p className="home-slider__body">
               {bannerContent.description}
@@ -526,38 +473,36 @@ export default function HomeSlider() {
           )}
 
           {/* BUTTONS */}
-
           <div className="home-slider__actions">
             <Link
-              to="/homes-cottages"
-              className="home-slider__btn home-slider__btn--light"
-            >
-              <span>Explore Our Designs</span>
+  to="/homes-cottages"
+  className="home-slider__btn home-slider__btn--light"
+>
+  <span>Explore Our Designs</span>
 
-              <span className="home-slider__btn-arrow">
-                <Icon name="arrow-right" size={16} />
-              </span>
-            </Link>
+  <span className="home-slider__btn-arrow">
+    <Icon name="arrow-right" size={16} />
+  </span>
+</Link>
 
             <button
-              type="button"
-              className="home-slider__btn home-slider__btn--gold"
-              onClick={() => {
-                window.dispatchEvent(
-                  new Event("open-quote-popup")
-                );
-              }}
-            >
-              <span>Get a Quote</span>
+  type="button"
+  className="home-slider__btn home-slider__btn--gold"
+  onClick={() => {
+    window.dispatchEvent(
+      new Event("open-quote-popup")
+    );
+  }}
+>
+  <span>Get a Quote</span>
 
-              <span className="home-slider__btn-arrow">
-                <Icon name="arrow-right" size={16} />
-              </span>
-            </button>
+  <span className="home-slider__btn-arrow">
+    <Icon name="arrow-right" size={16} />
+  </span>
+</button>
           </div>
 
-          {/* FEATURES */}
-
+          {/* FEATURE ROW */}
           <ul className="home-slider__features">
             {features.map((feature) => (
               <li
@@ -574,8 +519,8 @@ export default function HomeSlider() {
           </ul>
 
           {/* SLIDER CONTROLS */}
-
           <div className="home-slider__controls">
+
             <button
               type="button"
               className="home-slider__round"
@@ -616,9 +561,7 @@ export default function HomeSlider() {
                         }
                         className="home-slider__seg-fill"
                         onAnimationEnd={
-                          index === active && !paused
-                            ? goToNext
-                            : undefined
+                          index === active ? goToNext : undefined
                         }
                       />
                     </span>
@@ -639,7 +582,7 @@ export default function HomeSlider() {
             <button
               type="button"
               className="home-slider__round"
-              onClick={() => setPaused((previous) => !previous)}
+              onClick={() => setPaused((p) => !p)}
               aria-label={
                 paused ? "Play slideshow" : "Pause slideshow"
               }
@@ -652,8 +595,7 @@ export default function HomeSlider() {
           </div>
         </div>
 
-        {/* COUNTER AND CAPTION */}
-
+        {/* COUNTER + CAPTION */}
         <div className="home-slider__caption" aria-live="polite">
           <span className="home-slider__caption-count">
             {pad(active + 1)} / {pad(total)}
@@ -665,8 +607,7 @@ export default function HomeSlider() {
         </div>
       </div>
 
-      {/* BOTTOM MARQUEE */}
-
+      {/* BOTTOM SCROLLING STRIP */}
       <div
         className="home-slider__marquee"
         aria-hidden="true"
