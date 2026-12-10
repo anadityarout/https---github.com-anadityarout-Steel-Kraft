@@ -1,29 +1,18 @@
-@import url("https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap");
 
 /* =========================================================
    ABOUT US SECTION
 ========================================================= */
 
 .aboutus-section {
-  /*
-    Background colour of the section.
-    The photo (aboutmain.jpg) has a very light blue edge around it.
-    If you still see a faint box around the photo, change
-    --about-bg to the exact colour of the photo's corner.
-  */
   --about-bg: #f1f5fa;
-
   --about-ink: #0f1a2e;
   --about-text: #51607a;
   --about-navy: linear-gradient(135deg, #2c4263 0%, #14233b 100%);
   --about-gold: #f5b942;
 
   position: relative;
-
   width: 100%;
-
   padding: 80px 0;
-
   overflow: hidden;
 
   background:
@@ -35,7 +24,6 @@
     var(--about-bg);
 
   box-sizing: border-box;
-
   font-family: "Poppins", "Segoe UI", sans-serif;
 }
 
@@ -45,18 +33,15 @@
   box-sizing: border-box;
 }
 
-
 /* =========================================================
-   MAIN CONTAINER (always centered on the page)
+   MAIN CONTAINER
 ========================================================= */
 
 .aboutus-container {
   width: min(92%, 1240px);
-
   margin: 0 auto;
 
   display: grid;
-
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 
   align-items: center;
@@ -64,7 +49,6 @@
 
   gap: 64px;
 }
-
 
 /* =========================================================
    LEFT: IMAGE
@@ -81,97 +65,29 @@
 
 .aboutus-image-wrap {
   position: relative;
-
   width: 100%;
   max-width: 600px;
 }
 
-
-/* ---------- MODE 1: one combined picture ---------- */
+/* Main About Us Image */
 
 .aboutus-main-image {
   display: block;
 
   width: 100%;
   height: auto;
+  aspect-ratio: 1321 / 1191;
 
   margin: 0;
   padding: 0;
 
   object-fit: contain;
-}
-
-
-/* ---------- MODE 2: big photo + floating small photo ---------- */
-
-.aboutus-image-wrap--split {
-  /* room for the small photo to hang over the corner */
-  padding: 0 19px 20px 0;
-}
-
-.aboutus-photo {
-  width: 100%;
-
-  aspect-ratio: 517 / 456;
-
-  overflow: hidden;
-
   border-radius: 28px;
-
-  background: #dfe7ef;
-
-  box-shadow:
-    0 26px 56px rgba(15, 26, 46, 0.18),
-    0 4px 12px rgba(15, 26, 46, 0.08);
 }
 
-.aboutus-photo-img {
-  display: block;
-
-  width: 100%;
-  height: 100%;
-
-  object-fit: cover;
-}
-
-.aboutus-inset {
-  position: absolute;
-
-  right: 0;
-  bottom: 0;
-
-  z-index: 2;
-
-  width: 36.6%;
-
-  padding: 6px;
-
-  border-radius: 24px;
-
-  background: #ffffff;
-
-  box-shadow:
-    0 16px 36px rgba(15, 26, 46, 0.22),
-    0 2px 8px rgba(15, 26, 46, 0.08);
-
-  animation: aboutus-float 6.5s ease-in-out infinite;
-  animation-delay: -2.4s;
-}
-
-.aboutus-inset-img {
-  display: block;
-
-  width: 100%;
-
-  aspect-ratio: 1 / 0.98;
-
-  border-radius: 18px;
-
-  object-fit: cover;
-}
-
-
-/* ---------- FLOATING BADGE ---------- */
+/* =========================================================
+   FLOATING BADGE
+========================================================= */
 
 .aboutus-badge {
   position: absolute;
@@ -188,7 +104,6 @@
   padding: 10px 18px 10px 10px;
 
   border-radius: 22px;
-
   background: #ffffff;
 
   box-shadow:
@@ -224,8 +139,9 @@
   line-height: 1.3;
 }
 
-
-/* ---------- FLOAT ANIMATION ---------- */
+/* =========================================================
+   FLOAT ANIMATION
+========================================================= */
 
 @keyframes aboutus-float {
   0%,
@@ -238,20 +154,17 @@
   }
 }
 
-
 /* =========================================================
    RIGHT: CONTENT
 ========================================================= */
 
 .aboutus-content {
   min-width: 0;
-
   width: 100%;
   max-width: 580px;
 }
 
-
-/* ---------- LABEL ---------- */
+/* LABEL */
 
 .aboutus-label {
   display: flex;
@@ -278,13 +191,16 @@
   border-radius: 50%;
 
   background:
-    radial-gradient(circle at 35% 35%, #ffe08f 0%, var(--about-gold) 70%);
+    radial-gradient(
+      circle at 35% 35%,
+      #ffe08f 0%,
+      var(--about-gold) 70%
+    );
 
   box-shadow: 0 0 10px rgba(245, 185, 66, 0.55);
 }
 
-
-/* ---------- HEADING ---------- */
+/* HEADING */
 
 .aboutus-title {
   max-width: 13em;
@@ -294,6 +210,7 @@
   color: var(--about-ink);
 
   font-family: "Lora", "Playfair Display", Georgia, "Times New Roman", serif;
+
   font-size: clamp(30px, 3.4vw, 44px);
   font-weight: 700;
   line-height: 1.2;
@@ -302,8 +219,7 @@
   text-wrap: balance;
 }
 
-
-/* ---------- PARAGRAPH ---------- */
+/* PARAGRAPH */
 
 .aboutus-description {
   max-width: 560px;
@@ -317,8 +233,9 @@
   line-height: 1.75;
 }
 
-
-/* ---------- CHECK LIST ---------- */
+/* =========================================================
+   CHECK LIST
+========================================================= */
 
 .aboutus-points {
   display: flex;
@@ -381,20 +298,17 @@
   line-height: 1.55;
 }
 
-
 /* =========================================================
    LARGE DESKTOP
 ========================================================= */
 
 @media (min-width: 1500px) {
-
   .aboutus-section {
     padding: 96px 0;
   }
 
   .aboutus-container {
     width: min(88%, 1320px);
-
     gap: 80px;
   }
 
@@ -415,13 +329,11 @@
   }
 }
 
-
 /* =========================================================
    LAPTOP
 ========================================================= */
 
 @media (max-width: 1200px) {
-
   .aboutus-section {
     padding: 70px 0;
   }
@@ -435,32 +347,26 @@
   }
 }
 
-
 /* =========================================================
-   TABLET (single column, everything centered)
+   TABLET
 ========================================================= */
 
 @media (max-width: 960px) {
-
   .aboutus-section {
     padding: 60px 0;
   }
 
   .aboutus-container {
     width: min(92%, 640px);
-
     grid-template-columns: minmax(0, 1fr);
-
     gap: 40px;
   }
 
   .aboutus-image-wrap {
     max-width: 560px;
-
     margin: 0 auto;
   }
 
-  /* badge sits inside the photo so it never goes off-screen */
   .aboutus-badge {
     top: 16px;
     left: 8px;
@@ -468,9 +374,7 @@
 
   .aboutus-content {
     max-width: 100%;
-
     margin: 0 auto;
-
     text-align: center;
   }
 
@@ -488,51 +392,29 @@
     margin-right: auto;
   }
 
-  /* the list stays left-aligned inside a centered block */
   .aboutus-points {
     max-width: 520px;
-
     margin: 0 auto;
-
     text-align: left;
   }
 }
-
 
 /* =========================================================
    MOBILE
 ========================================================= */
 
 @media (max-width: 560px) {
-
   .aboutus-section {
     padding: 48px 0;
   }
 
   .aboutus-container {
     width: 90%;
-
     gap: 32px;
   }
 
-  .aboutus-image-wrap--split {
-    padding: 0 12px 14px 0;
-  }
-
-  .aboutus-photo {
+  .aboutus-main-image {
     border-radius: 22px;
-  }
-
-  .aboutus-inset {
-    width: 38%;
-
-    padding: 4px;
-
-    border-radius: 18px;
-  }
-
-  .aboutus-inset-img {
-    border-radius: 14px;
   }
 
   .aboutus-badge {
@@ -560,27 +442,23 @@
 
   .aboutus-badge-text {
     max-width: 130px;
-
     font-size: 11.5px;
   }
 
   .aboutus-label {
     margin-bottom: 14px;
-
     font-size: 11px;
     letter-spacing: 2.4px;
   }
 
   .aboutus-title {
     margin-bottom: 16px;
-
     font-size: 28px;
     line-height: 1.22;
   }
 
   .aboutus-description {
     margin-bottom: 26px;
-
     font-size: 14.5px;
     line-height: 1.7;
   }
@@ -607,13 +485,11 @@
   }
 }
 
-
 /* =========================================================
    VERY SMALL PHONES
 ========================================================= */
 
 @media (max-width: 360px) {
-
   .aboutus-container {
     width: 92%;
   }
@@ -628,20 +504,16 @@
 
   .aboutus-badge-text {
     max-width: 112px;
-
     font-size: 11px;
   }
 }
-
 
 /* =========================================================
    REDUCED MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-
-  .aboutus-badge,
-  .aboutus-inset {
+  .aboutus-badge {
     animation: none;
   }
 }

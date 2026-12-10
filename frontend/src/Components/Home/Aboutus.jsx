@@ -3,25 +3,10 @@ import React, { useEffect, useState } from "react";
 import "./Aboutus.css";
 
 // ========================================
-// IMAGES
+// ABOUT US IMAGE
 // ========================================
 
-import aboutMain from "../../assets/aboutmain.jpg";
-
-const splitMainFiles = import.meta.glob(
-  "../../assets/about-main.{jpg,jpeg,png,webp}",
-  { eager: true, import: "default" }
-);
-
-const splitInsetFiles = import.meta.glob(
-  "../../assets/about-inset.{jpg,jpeg,png,webp}",
-  { eager: true, import: "default" }
-);
-
-const splitMain = Object.values(splitMainFiles)[0];
-const splitInset = Object.values(splitInsetFiles)[0];
-
-const isSplit = Boolean(splitMain && splitInset);
+import aboutMain from "../../assets/aboutmain.webp";
 
 // ========================================
 // AWS API
@@ -108,6 +93,8 @@ const Aboutus = () => {
   // ======================================
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchAboutData = async () => {
       try {
         const response = await fetch(ABOUT_API_URL, {
@@ -116,6 +103,7 @@ const Aboutus = () => {
             Accept: "application/json",
           },
           cache: "no-store",
+          signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -131,20 +119,33 @@ const Aboutus = () => {
         }
 
         // Get the latest saved About banner
-        if (data.length > 0) {
-          setAboutData(data[data.length - 1]);
-        } else {
-          setAboutData(null);
+        if (!controller.signal.aborted) {
+          if (data.length > 0) {
+            setAboutData(data[data.length - 1]);
+          } else {
+            setAboutData(null);
+          }
+
+          setLoading(false);
         }
       } catch (error) {
-        console.error("Error fetching About content:", error);
-        setAboutData(null);
-      } finally {
-        setLoading(false);
+        if (error.name !== "AbortError") {
+          console.error(
+            "Error fetching About content:",
+            error
+          );
+
+          setAboutData(null);
+          setLoading(false);
+        }
       }
     };
 
     fetchAboutData();
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   // ======================================
@@ -171,42 +172,20 @@ const Aboutus = () => {
     <section className="aboutus-section" id="about">
       <div className="aboutus-container">
 
-        {/* LEFT: IMAGE AND FLOATING ITEMS */}
+        {/* LEFT: IMAGE AND FLOATING BADGE */}
 
         <div className="aboutus-visual">
-          <div
-            className={
-              "aboutus-image-wrap" +
-              (isSplit ? " aboutus-image-wrap--split" : "")
-            }
-          >
-            {isSplit ? (
-              <div className="aboutus-photo">
-                <img
-                  src={splitMain}
-                  alt="Steel Kraft modern prefab home"
-                  className="aboutus-photo-img"
-                />
-              </div>
-            ) : (
-              <img
-                src={aboutMain}
-                alt="Steel Kraft modern prefab home"
-                className="aboutus-main-image"
-              />
-            )}
+          <div className="aboutus-image-wrap">
 
-            {/* FLOATING SMALL IMAGE */}
-
-            {isSplit && (
-              <div className="aboutus-inset">
-                <img
-                  src={splitInset}
-                  alt="Glass-front cabin interior"
-                  className="aboutus-inset-img"
-                />
-              </div>
-            )}
+            <img
+              src={aboutMain}
+              alt="Modern wooden prefab home surrounded by forest"
+              className="aboutus-main-image"
+              width={1321}
+              height={1191}
+              loading="lazy"
+              decoding="async"
+            />
 
             {/* FLOATING BADGE */}
 
@@ -219,6 +198,7 @@ const Aboutus = () => {
                 Made in the factory, assembled on your plot
               </span>
             </div>
+
           </div>
         </div>
 
